@@ -1,0 +1,1079 @@
+<!doctype html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edar Medical Clinical Transport Record</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --line: #dbe3ee;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f4c81;
+      --primary-2: #0b2e4f;
+      --soft: #eef5fb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar { background: #dc2626; color: white; text-align: center; padding: 10px; font-weight: 700; letter-spacing: .04em; }
+    .app { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 44px); }
+    .sidebar { background: white; border-right: 1px solid var(--line); padding: 20px; }
+    .brand { font-size: 24px; font-weight: 800; color: var(--primary-2); margin-bottom: 6px; }
+    .brand-sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .menu button { width: 100%; margin-bottom: 10px; border: 1px solid var(--line); background: white; border-radius: 16px; padding: 12px 14px; text-align: left; cursor: pointer; font-weight: 600; }
+    .menu button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .main { padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; background: white; border: 1px solid var(--line); border-radius: 24px; padding: 18px; margin-bottom: 16px; }
+    .header h1 { margin: 0 0 6px; font-size: 26px; }
+    .muted { color: var(--muted); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; font-size: 13px; }
+    .hero { display: grid; grid-template-columns: 1.35fr .65fr; gap: 16px; margin-bottom: 16px; }
+    .hero-main { background: linear-gradient(135deg, #1d4ed8, #0f172a); color: white; border-radius: 28px; padding: 24px; }
+    .hero-main h2 { margin: 0 0 10px; font-size: 34px; }
+    .hero-side, .card { background: white; border: 1px solid var(--line); border-radius: 24px; padding: 18px; }
+    .actions button, .btn { border: 0; border-radius: 16px; padding: 11px 16px; cursor: pointer; font-weight: 700; }
+    .btn-primary { background: white; color: var(--primary-2); }
+    .btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,.35); }
+    .grid-3 { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin-bottom: 16px; }
+    .stat .value { font-size: 30px; font-weight: 800; margin: 10px 0 4px; }
+    .section-title { margin: 0 0 14px; font-size: 20px; }
+    .workflow { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); margin-bottom: 16px; }
+    .workflow button { border: 1px solid var(--line); background: #f8fafc; border-radius: 22px; padding: 18px; text-align: left; cursor: pointer; width: 100%; }
+    .panel-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 16px; }
+    .tabs button { border: 1px solid var(--line); background: #f8fafc; border-radius: 16px; padding: 10px; font-weight: 700; cursor: pointer; }
+    .tabs button.active { background: var(--primary); color: white; border-color: var(--primary); }
+    .step { display: none; }
+    .step.active { display: block; }
+    .form-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    input, textarea, select { width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 14px; background: white; }
+    textarea { min-height: 96px; resize: vertical; }
+    .box { border: 1px solid var(--line); border-radius: 20px; padding: 14px; background: #fff; }
+    .soft { background: #f8fafc; }
+    .suggestion { background: var(--soft); border: 1px solid #bfdbfe; border-radius: 16px; padding: 12px; font-size: 14px; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 18px; }
+    table { width: 100%; min-width: 900px; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: top; }
+    th { background: #f8fafc; font-size: 13px; }
+    .mini-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+    .side-list { display: grid; gap: 12px; }
+    .footer-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+    .hidden { display: none !important; }
+    .print-preview-active .no-print-app { display: none !important; }
+    .print-preview-active .print-preview-screen { display: block !important; }
+    .print-preview-screen { display: none; }
+    .print-sheet { max-width: 210mm; margin: 0 auto; background: white; color: var(--text); box-shadow: 0 10px 30px rgba(0,0,0,.12); border-radius: 12px; padding: 14mm 12mm; }
+    .print-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .print-card { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: white; }
+    .print-label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .print-value { margin-top: 4px; font-size: 14px; font-weight: 600; white-space: pre-wrap; }
+    .print-table { width: 100%; min-width: 0; border-collapse: collapse; }
+    .print-table th, .print-table td { border: 1px solid var(--line); padding: 6px; font-size: 12px; text-align: left; vertical-align: top; }
+    .print-table th { background: #f8fafc; }
+    .print-section { margin-top: 12px; }
+    .print-title { margin: 0 0 8px; font-size: 16px; }
+    .print-header { display: flex; justify-content: space-between; gap: 16px; border-bottom: 3px solid var(--primary); padding-bottom: 10px; margin-bottom: 12px; }
+    .print-watermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 72px; font-weight: 800; color: rgba(220,38,38,.08); transform: rotate(-28deg); }
+    @media print {
+      .print-preview-screen { display: block !important; }
+      .print-sheet { box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
+    }
+    @media print {
+      .no-print, .sidebar, .hero, .grid-3, .workflow, .header .chips, .footer-actions, #livePanel { display: none !important; }
+      body { background: white; }
+      .app, .panel-grid { display: block; }
+      .main, .card { padding: 0; border: 0; }
+      .step { display: block !important; }
+    }
+    @media (max-width: 900px) {
+      .app, .hero, .panel-grid { grid-template-columns: 1fr; }
+      .grid-3, .workflow { grid-template-columns: repeat(2, 1fr); }
+      .sidebar { display: none; }
+      .main { padding: 12px; }
+      .header { padding: 14px; border-radius: 18px; }
+      .header h1 { font-size: 20px; }
+      .hero-main { padding: 18px; border-radius: 22px; }
+      .hero-main h2 { font-size: 26px; }
+      .hero-side, .card { border-radius: 18px; padding: 14px; }
+      .tabs { display: flex; gap: 8px; overflow-x: auto; margin: 0 -2px 14px; padding-bottom: 4px; }
+      .tabs button { min-width: 120px; flex: 0 0 auto; white-space: nowrap; }
+      .form-grid, .mini-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      table { min-width: 760px; }
+      input, textarea, select { font-size: 16px; }
+      .btn, .actions button, .menu button { min-height: 44px; }
+      .footer-actions { position: sticky; bottom: 0; background: rgba(255,255,255,.97); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 14px; }
+      #livePanel { order: -1; }
+    }
+    @media (max-width: 720px) {
+      .grid-3, .workflow { grid-template-columns: 1fr; }
+      .topbar { font-size: 12px; padding: 8px; }
+      .main { padding: 10px; }
+      .header h1 { font-size: 18px; }
+      .hero-main h2 { font-size: 22px; }
+      .section-title { font-size: 18px; }
+      .stat .value { font-size: 24px; }
+      .workflow button, .box { border-radius: 16px; }
+      .hero-side, .card, .hero-main { border-radius: 16px; }
+      .tabs button { min-width: 110px; padding: 9px 12px; }
+      .table-wrap { border-radius: 14px; }
+      table { min-width: 700px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">EDAR MEDICAL sh.p.k • CLINICAL TRANSPORT RECORD • CONFIDENTIAL</div>
+  <div class="app">
+    <aside class="sidebar no-print">
+      <div class="brand">EDAR MEDICAL</div>
+      <div class="brand-sub">Offline + Online HTML version</div>
+      <div class="menu">
+        <button class="active">Dashboard</button>
+        <button id="menuNew">Transport i ri</button>
+        <button id="menuMonitor">Monitorimi</button>
+        <button id="menuPrint">Print / PDF</button>
+      </div>
+    </aside>
+
+    <main class="main no-print-app">
+      <div class="header no-print">
+        <div id="mobileTopActions" style="display:none;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-bottom:10px;">
+          <button class="btn" id="mobileMenuNew" style="background:#eff6ff;color:#1e3a8a;">Transport i ri</button>
+          <button class="btn" id="mobileMenuPrint" style="background:#f8fafc;border:1px solid var(--line);">Print</button>
+        </div>
+        <div>
+          <h1>Edar Medical Clinical Transport Record</h1>
+          <div class="muted">Dokumentim klinik profesional për transport spitalor, ICU dhe dorëzim zyrtar.</div>
+        </div>
+        <div class="chips">
+          <div class="chip" id="syncState">Offline mode</div>
+          <div class="chip" id="saveState">Ruajtur</div>
+          <div class="chip" id="completionChip">Plotësimi 0%</div>
+          <div class="chip">Offline ready</div>
+        </div>
+      </div>
+
+      <section class="hero no-print">
+        <div class="hero-main">
+          <div class="chip" style="display:inline-block;background:rgba(255,255,255,.14);border:0;color:white;margin-bottom:12px;">Hospital / ICU Standard</div>
+          <h2>Dokumentim profesional për transport klinik dhe dorëzim spitalor</h2>
+          <p style="max-width:720px;line-height:1.5;opacity:.95;">Format profesional me strukturë spitalore, gjuhë klinike, print preview A4 dhe fushat kryesore për ICU / interhospital transport.</p>
+          <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+            <button class="btn btn-primary" id="newCaseBtn">Hap transport të ri</button>
+            <button class="btn btn-outline" type="button" id="heroPrintBtn">Print / PDF</button>
+          </div>
+        </div>
+        <div class="hero-side card">
+          <h3 class="section-title">Veprime të shpejta</h3>
+          <div class="side-list">
+            <button class="btn" style="background:#eff6ff;color:#1e3a8a;" data-step-jump="1">Transport i ri</button>
+            <button class="btn" style="background:#f8fafc;" data-step-jump="5">Monitorimi i vlerave</button>
+            <button class="btn" style="background:#f8fafc;" data-step-jump="6">Perfuzorë / lëngje</button>
+            <button class="btn" style="background:#f8fafc;" data-step-jump="7">Finalizim & print</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-3 no-print">
+        <div class="card stat"><div class="muted">NEWS Score</div><div class="value" id="newsScoreBox">0</div><div class="muted">vlerësim i menjëhershëm klinik</div></div>
+        <div class="card stat"><div class="muted">Plotësimi</div><div class="value" id="completionBox">0%</div><div class="muted">gati për dorëzim / print</div></div>
+        <div class="card stat"><div class="muted">Bilanci neto</div><div class="value" id="netBalanceBox">0 ml</div><div class="muted">lëngjet minus urina</div></div>
+      </section>
+
+      <section class="workflow no-print">
+        <button data-step-jump="1"><strong>1. Hape rastin</strong><div class="muted">Krijo protokoll të ri dhe cakto ekipin.</div></button>
+        <button data-step-jump="2"><strong>2. Plotëso pacientin</strong><div class="muted">Demografia, diagnoza dhe shoqëruesi.</div></button>
+        <button data-step-jump="5"><strong>3. Monitoro ICU</strong><div class="muted">Vitale, perfuzorë, lëngje dhe kanila.</div></button>
+        <button data-step-jump="7"><strong>4. Dorëzo & printo</strong><div class="muted">Preview, PDF dhe raporti final.</div></button>
+      </section>
+
+      <section class="panel-grid">
+        <div class="card">
+          <div class="tabs no-print">
+            <button class="active" data-step="1">Rasti</button>
+            <button data-step="2">Pacienti</button>
+            <button data-step="3">Lokacioni</button>
+            <button data-step="4">Mjekësore</button>
+            <button data-step="5">Monitorimi</button>
+            <button data-step="6">Transporti</button>
+            <button data-step="7">Finalizimi</button>
+          </div>
+
+          <div class="step active" data-step-panel="1">
+            <h3 class="section-title">Të dhënat e rastit</h3>
+            <div class="form-grid">
+              <div><label>Nr. i rastit</label><input id="caseId" /></div>
+              <div><label>Data / Ora</label><input id="dispatchDate" type="datetime-local" /></div>
+              <div><label>Automjeti</label><select id="vehicle"><option>Kategorie A</option><option>Kategorie B</option><option>Kategorie C</option></select></div>
+              <div><label>Prioriteti</label><select id="priority"><option>Urgjent</option><option>Standard</option><option>I planifikuar</option></select></div>
+              <div><label>Udhëheqësi i ekipit</label><input id="teamLead" list="teamLeadList" /><datalist id="teamLeadList"></datalist></div>
+              <div><label>Shoferi</label><input id="driver" list="driverList" /><datalist id="driverList"></datalist></div>
+              <div><label>Infermieri</label><input id="nurse" list="nurseList" /><datalist id="nurseList"></datalist></div>
+              <div class="full"><label>Lloji i transportit</label><select id="transportType"><option>Transfer ndërspitalor</option><option>Ndërkombëtar</option><option>Dializë</option><option>Lirim nga spitali</option><option>Emergjencë</option></select></div>
+            </div>
+          </div>
+
+          <div class="step" data-step-panel="2">
+            <h3 class="section-title">Pacienti</h3>
+            <div class="form-grid">
+              <div class="full"><label>Emri dhe mbiemri</label><input id="patientName" /></div>
+              <div><label>Datëlindja</label><input id="birthDate" type="date" /></div>
+              <div><label>Gjinia</label><select id="gender"><option value=""></option><option>M</option><option>F</option></select></div>
+              <div><label>Pesha (kg)</label><input id="weight" /></div>
+              <div class="box">
+                <label><input id="companion" type="checkbox" /> Ka person shoqërues</label>
+                <input id="companionName" placeholder="Emri i shoqëruesit" />
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step-panel="3">
+            <h3 class="section-title">Lokacioni i transportit</h3>
+            <div class="form-grid">
+              <div class="full"><label>Vendi i marrjes</label><input id="pickup" /></div>
+              <div class="full"><label>Destinacioni</label><input id="destination" /></div>
+              <div id="internationalFields" class="full hidden">
+                <div class="form-grid">
+                  <div><label>Shteti i destinacionit</label><input id="destinationCountry" /></div>
+                  <div><label>Lloji i transportit</label><select id="transportMode"><option>Tokësor</option><option>Ajror</option></select></div>
+                  <div class="box"><label><input id="insuranceDoc" type="checkbox" /> Insurance</label></div>
+                  <div class="box"><label><input id="euForm" type="checkbox" /> EU Forms</label></div>
+                </div>
+              </div>
+              <div>
+                <label>Pozicioni gjatë transportit</label>
+                <select id="transportPosition">
+                  <option>Supine</option><option>SemiFowler</option><option>HighFowler</option><option>LateralLeft</option><option>LateralRight</option><option>Spinal</option><option>Ventilated</option>
+                </select>
+                <div class="suggestion" style="margin-top:10px;">
+                  <div style="display:flex;justify-content:space-between;gap:10px;align-items:start;">
+                    <strong id="suggestedPositionValue">Pozicioni i sugjeruar: Supine</strong>
+                    <button class="btn" type="button" id="applySuggestionBtn" style="background:white;border:1px solid var(--line);padding:8px 10px;">Apliko sugjerimin</button>
+                  </div>
+                  <div id="suggestedPositionReason" style="margin-top:8px;" class="muted"></div>
+                </div>
+              </div>
+              <div class="full"><label>Arsyeja e transportit</label><textarea id="reason"></textarea></div>
+            </div>
+          </div>
+
+          <div class="step" data-step-panel="4">
+            <h3 class="section-title">2. Clinical Status</h3>
+            <div class="form-grid">
+              <div class="full"><label>Diagnoza / dyshimi klinik</label><textarea id="diagnosis"></textarea></div>
+              <div><label>Gjendja e vetëdijes</label><select id="consciousness"><option>I vetëdijshëm</option><option>I përgjumur</option><option>Pa vetëdije</option></select></div>
+              <div><label>GCS</label><input id="gcs" /></div>
+              <div class="full box"><label><input id="intubated" type="checkbox" /> Pacienti i intubuar</label></div>
+              <div id="ventilatorFields" class="full hidden soft box">
+                <h4 style="margin:0 0 12px;">Parametrat e ventilimit</h4>
+                <div class="form-grid">
+                  <div><label>ETT Size</label><input id="ettSize" /></div>
+                  <div><label>ETT (cm)</label><input id="ettDepth" /></div>
+                  <div><label>Mode</label><select id="ventilatorMode"><option value=""></option><option>VC</option><option>PC</option><option>SIMV</option><option>CPAP</option><option>PS</option></select></div>
+                  <div><label>FiO2 (%)</label><input id="fio2" /></div>
+                  <div><label>PEEP</label><input id="peep" /></div>
+                  <div><label>Tidal Volume</label><input id="tidalVolume" /></div>
+                  <div><label>RR (Vent)</label><input id="ventilatorRR" /></div>
+                </div>
+              </div>
+              <div><label>TA sistolik</label><input id="bpSystolic" /></div>
+              <div><label>TA diastolik</label><input id="bpDiastolic" /></div>
+              <div><label>Pulsi</label><input id="pulse" /></div>
+              <div><label>SpO2</label><input id="spo2" /></div>
+              <div><label>FR</label><input id="respiratoryRate" /></div>
+              <div><label>Temperatura</label><input id="temp" /></div>
+              <div><label>EtCO2</label><input id="etco2" /></div>
+              <div><label>Glikemia</label><input id="glucose" /></div>
+              <div class="full"><label>EKG / Ritmi</label><input id="ecgRhythm" /></div>
+              <div class="full box soft">
+                <div class="form-grid">
+                  <div><label>Lloji i oksigjenit</label><select id="oxygenType"><option>Nasal</option><option>Mask</option><option>Reservoir</option><option>High Flow</option><option>Ventilator</option></select></div>
+                  <div><label>O2 L/min</label><input id="oxygenLpm" /></div>
+                </div>
+                <label style="margin-top:12px;"><input id="oxygen" type="checkbox" /> Oksigjen aktiv</label>
+              </div>
+              <div class="full"><label>Medikamente gjatë transportit</label><textarea id="medication"></textarea></div>
+              <div class="full"><label>Medikamentet aktuale</label><textarea id="currentMedications"></textarea></div>
+            </div>
+          </div>
+
+          <div class="step" data-step-panel="5">
+            <h3 class="section-title">Monitorimi i vlerave jetësore</h3>
+            <div class="form-grid">
+              <div><label>Pajisja e monitorimit</label><select id="monitoringDevice"><option>Corpuls</option><option>ZOLL</option><option>GE</option></select></div>
+              <div><label>Dhimbja (0-10)</label><input id="painScore" /></div>
+              <div class="full box">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px;">
+                  <div>
+                    <strong>3. Vital Signs Trend</strong>
+                    <div class="muted">Koha dhe vlerat shkruhen manualisht. Autosort sipas orës është aktiv.</div>
+                  </div>
+                  <button class="btn" type="button" id="addVitalRowBtn" style="background:#f8fafc;border:1px solid var(--line);">Shto rreshta</button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Koha</th><th>TA</th><th>Pulsi</th><th>SpO2</th><th>FR</th><th>Temp</th><th>EtCO2</th><th>Glikemia</th><th>Dhimbja</th></tr>
+                    </thead>
+                    <tbody id="vitalsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step" data-step-panel="6">
+            <h3 class="section-title">Transporti, perfuzorë, kanila dhe lëngje</h3>
+            <div class="box" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px;">
+                <div><strong>Perfuzorë aktivë</strong><div class="muted">Doza llogaritet për mcg/kg/min sipas peshës.</div></div>
+                <button class="btn" type="button" id="addPerfusorBtn" style="background:#f8fafc;border:1px solid var(--line);">Shto perfuzor</button>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Medikamenti</th><th>Shpejtësia</th><th>Njësia</th><th>Rruga</th><th>Filluar në</th><th>Doza</th></tr></thead><tbody id="perfusorBody"></tbody></table></div>
+            </div>
+
+            <div class="box" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px;">
+                <div><strong>Vendi i kanilave</strong><div class="muted">Akseset vaskulare dhe data/ora e vendosjes.</div></div>
+                <button class="btn" type="button" id="addCannulaBtn" style="background:#f8fafc;border:1px solid var(--line);">Shto</button>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Tipi</th><th>Vendndodhja</th><th>Ana</th><th>Madhësia</th><th>Vendosur</th></tr></thead><tbody id="cannulaBody"></tbody></table></div>
+            </div>
+
+            <div class="box">
+              <div style="display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px;">
+                <div><strong>Bilanci i lëngjeve</strong><div class="muted">Hyrje dhe dalje e lëngjeve gjatë transportit.</div></div>
+                <button class="btn" type="button" id="addFluidBtn" style="background:#f8fafc;border:1px solid var(--line);">Shto rresht</button>
+              </div>
+              <div class="mini-grid" style="margin-bottom:12px;">
+                <div class="box soft"><div class="muted">Totali i lëngjeve</div><div id="totalFluids" style="font-size:24px;font-weight:800;">0 ml</div></div>
+                <div class="box soft"><div class="muted">Totali i urinës</div><div id="totalUrine" style="font-size:24px;font-weight:800;">0 ml</div></div>
+                <div class="box soft"><div class="muted">Bilanci neto</div><div id="netBalance" style="font-size:24px;font-weight:800;">0 ml</div></div>
+              </div>
+              <div class="table-wrap"><table><thead><tr><th>Koha</th><th>Kategoria</th><th>Lëngu / Produkti</th><th>Lëngje (ml)</th><th>Urinë (ml)</th><th>Shënime</th></tr></thead><tbody id="fluidBody"></tbody></table></div>
+            </div>
+
+            <div class="form-grid" style="margin-top:16px;">
+              <div><label>Ora e nisjes</label><input id="startTime" type="time" value="10:15" /></div>
+              <div><label>Ora e mbërritjes</label><input id="arrivalTime" type="time" value="10:42" /></div>
+              <div class="full"><label>Raporti i transportit</label><textarea id="report"></textarea></div>
+            </div>
+          </div>
+
+          <div class="step" data-step-panel="7">
+            <h3 class="section-title">Finalizimi dhe dorëzimi klinik</h3>
+            <div class="side-list no-print">
+              <button class="btn" style="background:#f8fafc;border:1px solid var(--line);" type="button" id="printBtn">Preview / Print A4</button>
+              <button class="btn" style="background:#f8fafc;border:1px solid var(--line);" id="saveDraftBtn">Ruaj draft</button>
+              <button class="btn" style="background:#1d4ed8;color:white;" id="finalizeBtn">Finalizo</button>
+            </div>
+            <div class="box soft" style="margin-top:14px;">
+              <div><strong>Preview i shkurtër</strong></div>
+              <div class="muted" id="finalSummary" style="margin-top:8px;white-space:pre-wrap;"></div>
+            </div>
+          </div>
+
+          <div class="footer-actions no-print">
+            <button class="btn" id="mobileQuickStep" style="display:none;background:#eff6ff;color:#1e3a8a;border:1px solid var(--line);">Monitorimi</button>
+            <button class="btn" id="prevBtn" style="background:#f8fafc;border:1px solid var(--line);">Mbrapa</button>
+            <button class="btn" id="nextBtn" style="background:#1d4ed8;color:white;">Vazhdo</button>
+          </div>
+        </div>
+
+        <div id="livePanel" class="side-list no-print">
+          <div class="card">
+            <h3 class="section-title">Paneli Klinik</h3>
+            <div class="box soft" style="margin-bottom:12px;"><div class="muted">Sync status</div><strong id="syncPanelLabel">Offline mode</strong></div>
+            <div class="box soft" style="margin-bottom:12px;"><div class="muted">Databaza aktive</div><strong id="backendLabel">Local autosave</strong></div>
+            <div class="box soft"><div class="muted">Version mobile</div><strong>Responsive layout, offline, print/PDF</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <main class="main print-preview-screen">
+      <div class="header no-print" style="margin-bottom:12px;">
+        <div>
+          <h1>Shikim para printimi</h1>
+          <div class="muted">Kontrollo dokumentin para printimit ose PDF.</div>
+        </div>
+        <div class="chips">
+          <button class="btn" type="button" id="closePreviewBtn" style="background:#f8fafc;border:1px solid var(--line);">Mbyll preview</button>
+          <button class="btn" type="button" id="previewPrintBtn" style="background:#1d4ed8;color:white;">Printo tani</button>
+        </div>
+      </div>
+      <div class="print-sheet" id="printPreviewContent"></div>
+    </main>
+  </div>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const STORAGE_KEY = "edar-medical-transport-html-app";
+const SYNC_QUEUE_KEY = "edar-medical-sync-queue";
+const REMOTE_SYNC_URL = "backend.php?action=save";
+const IS_FILE_PROTOCOL = window.location.protocol === "file:";
+const REMOTE_ENABLED = !IS_FILE_PROTOCOL;
+    const NAME_KEYS = { teamLead: "edar-names-teamlead", driver: "edar-names-driver", nurse: "edar-names-nurse" };
+    const UNASSIGNED = "unassigned";
+    const PERFUSOR_OPTIONS = ["Noradrenalinë", "Dobutaminë", "Dopaminë", "Adrenalinë", "Amiodaronë", "Midazolam", "Propofol", "Fentanyl", "Heparinë", "Insulinë", "NaCl 0.9%", "Ringer", "Tjetër"];
+    const PERFUSOR_UNITS = ["ml/h", "mg/h", "mcg/kg/min", "IU/h"];
+    const FLUID_CATEGORIES = ["Kristaloid", "Koloid", "Blutprodukte", "Medikamente"];
+    const LOGO_URL = "http://edarmedical.de/wp-content/uploads/2026/01/edarmedical-logo.png";
+
+    function byId(id) { return document.getElementById(id); }
+
+  function bindFormField(elementId, stateKey, mode = "value") {
+    const el = byId(elementId);
+    if (!el) return;
+
+    const eventName =
+      el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date" ||
+      el.type === "time" || el.type === "datetime-local"
+        ? "change"
+        : "input";
+
+    const handler = (e) => {
+      state.form[stateKey] = mode === "checked" ? e.target.checked : e.target.value;
+
+      if (stateKey === "transportType") toggleInternational();
+      if (stateKey === "intubated" || stateKey === "oxygenType") toggleVentilatorFields();
+
+      renderSuggestion();
+      renderMetrics();
+      renderSummary();
+      renderPrintPreview();
+      saveState();
+    };
+
+    el.addEventListener(eventName, handler);
+
+    if (eventName !== "input") {
+      el.addEventListener("input", handler);
+    }
+  }
+    function nowLocal() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function generateProtocolId() {
+      return `EM-${new Date().getFullYear()}-${Math.floor(Math.random() * 9000 + 1000)}`;
+    }
+    function emptyVitalRow() { return { time: "", bp: "", pulse: "", spo2: "", rr: "", temp: "", etco2: "", glucose: "", pain: "" }; }
+    function emptyPerfusorRow() { return { medication: "", rate: "", unit: "ml/h", route: "IV", startedAt: "" }; }
+    function emptyFluidRow() { return { time: "", category: "Kristaloid", fluidName: "", fluidsMl: "", urineMl: "", notes: "" }; }
+    function emptyCannulaRow() { return { type: "IV", location: "", side: "", size: "", insertedAt: "" }; }
+
+    const initialForm = {
+      intubated: false,
+      ettSize: "",
+      ettDepth: "",
+      ventilatorMode: "",
+      fio2: "",
+      peep: "",
+      tidalVolume: "",
+      ventilatorRR: "",
+      bpSystolic: "120",
+      bpDiastolic: "80",
+      nurse: UNASSIGNED,
+      transportPosition: "Supine",
+      oxygenType: "Nasal",
+      monitoringDevice: "Corpuls",
+      respiratoryRate: "18",
+      glucose: "112",
+      painScore: "2",
+      etco2: "36",
+      ecgRhythm: "Ritëm sinus",
+      gcs: "15",
+      newsRespiratory: "0",
+      newsSpo2: "0",
+      newsTemperature: "0",
+      newsSystolicBP: "0",
+      newsPulse: "0",
+      newsConsciousness: "0",
+      caseId: generateProtocolId(),
+      dispatchDate: nowLocal(),
+      vehicle: "Kategorie A",
+      teamLead: UNASSIGNED,
+      driver: UNASSIGNED,
+      transportType: "Transfer ndërspitalor",
+      priority: "Urgjent",
+      patientName: "",
+      birthDate: "",
+      gender: "",
+      weight: "",
+      companion: false,
+      companionName: "",
+      pickup: "",
+      destination: "",
+      reason: "",
+      destinationCountry: "",
+      transportMode: "Tokësor",
+      insuranceDoc: false,
+      euForm: false,
+      diagnosis: "",
+      consciousness: "I vetëdijshëm",
+      bp: "120/80",
+      pulse: "88",
+      spo2: "98",
+      temp: "36.7",
+      oxygen: false,
+      oxygenLpm: "",
+      iv: false,
+      medication: "",
+      currentMedications: "",
+      report: "",
+      startTime: "10:15",
+      arrivalTime: "10:42"
+    };
+
+    function defaultState() {
+      return {
+        form: { ...initialForm },
+        vitals: [emptyVitalRow(), emptyVitalRow(), emptyVitalRow(), emptyVitalRow()],
+        perfusors: [emptyPerfusorRow(), emptyPerfusorRow()],
+        fluids: [emptyFluidRow(), emptyFluidRow()],
+        cannulas: [emptyCannulaRow()]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          form: { ...initialForm, ...(parsed.form || {}) },
+          vitals: Array.isArray(parsed.vitals) && parsed.vitals.length ? parsed.vitals : [emptyVitalRow(), emptyVitalRow(), emptyVitalRow(), emptyVitalRow()],
+          perfusors: Array.isArray(parsed.perfusors) && parsed.perfusors.length ? parsed.perfusors : [emptyPerfusorRow(), emptyPerfusorRow()],
+          fluids: Array.isArray(parsed.fluids) && parsed.fluids.length ? parsed.fluids : [emptyFluidRow(), emptyFluidRow()],
+          cannulas: Array.isArray(parsed.cannulas) && parsed.cannulas.length ? parsed.cannulas : [emptyCannulaRow()]
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentStep = 1;
+
+    function getSyncQueue() {
+      try { return JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function setSyncQueue(queue) {
+      localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(queue));
+      updateSyncUI();
+    }
+    function updateSyncUI(message) {
+      const queue = getSyncQueue();
+      const text = message || (navigator.onLine ? (queue.length ? `Online • ${queue.length} pending` : "Online • synced") : (queue.length ? `Offline • ${queue.length} pending` : "Offline mode"));
+      const chip = byId("syncState");
+      const panel = byId("syncPanelLabel");
+      if (chip) chip.textContent = text;
+      if (panel) panel.textContent = text;
+    }
+ async function flushSyncQueue() {
+  if (!REMOTE_ENABLED || !navigator.onLine) {
+    updateSyncUI(IS_FILE_PROTOCOL ? "Offline file mode" : "Offline mode");
+    return;
+  }
+
+  const queue = getSyncQueue();
+  if (!queue.length) {
+    updateSyncUI("Online • synced");
+    return;
+  }
+
+  updateSyncUI(`Syncing ${queue.length} item(s)...`);
+  const remaining = [];
+
+  for (const item of queue) {
+    try {
+      const res = await fetch(REMOTE_SYNC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(item.payload)
+      });
+
+      if (!res.ok) throw new Error(String(res.status));
+    } catch (err) {
+      remaining.push(item);
+    }
+  }
+
+  setSyncQueue(remaining);
+  updateSyncUI(remaining.length ? `Online • ${remaining.length} pending` : "Online • synced");
+}
+   function saveState(label = "Ruajtur") {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  const saveEl = byId("saveState");
+  const backendEl = byId("backendLabel");
+
+  if (saveEl) saveEl.textContent = label;
+
+  if (!REMOTE_ENABLED) {
+    if (backendEl) backendEl.textContent = `Local autosave • ${new Date().toLocaleTimeString()}`;
+    updateSyncUI("Offline file mode");
+    return;
+  }
+
+  const queue = getSyncQueue();
+  queue.push({
+    queuedAt: new Date().toISOString(),
+    label,
+    payload: JSON.parse(JSON.stringify(state))
+  });
+  setSyncQueue(queue);
+
+  if (backendEl) backendEl.textContent = `Local autosave • ${new Date().toLocaleTimeString()}`;
+
+  if (navigator.onLine) {
+    clearTimeout(window.__edarSyncTimer);
+    window.__edarSyncTimer = setTimeout(flushSyncQueue, 800);
+  }
+}
+
+    function loadNames(key) {
+      try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+      catch { return []; }
+    }
+    function saveName(key, value) {
+      const cleaned = String(value || "").trim();
+      if (!cleaned || cleaned === UNASSIGNED) return;
+      const set = new Set(loadNames(key));
+      set.add(cleaned);
+      localStorage.setItem(key, JSON.stringify([...set]));
+    }
+    function fillDatalist(id, values) {
+      const list = byId(id);
+      if (!list) return;
+      list.innerHTML = values.map(v => `<option value="${String(v).replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+    function updateNames() {
+      fillDatalist("teamLeadList", loadNames(NAME_KEYS.teamLead));
+      fillDatalist("driverList", loadNames(NAME_KEYS.driver));
+      fillDatalist("nurseList", loadNames(NAME_KEYS.nurse));
+    }
+
+    function sortByTime(rows, key = "time") {
+      return [...rows].sort((a, b) => {
+        if (!a[key]) return 1;
+        if (!b[key]) return -1;
+        return String(a[key]).localeCompare(String(b[key]));
+      });
+    }
+    function getSuggestedTransportPosition(form) {
+      const diagnosis = String(form.diagnosis || "").toLowerCase();
+      const consciousness = String(form.consciousness || "").toLowerCase();
+      const spo2 = Number(form.spo2 || 0);
+      const gcs = Number(form.gcs || 0);
+      const transportType = String(form.transportType || "").toLowerCase();
+      if (["trauma", "spinal", "frakturë", "polytrauma"].some(x => diagnosis.includes(x))) return { value: "Spinal", reason: "Trauma ose dyshim për dëmtim spinal." };
+      if (["stroke", "iktus", "aspir", "aspirim"].some(x => diagnosis.includes(x))) return { value: "LateralLeft", reason: "Rrezik neurologjik ose aspirimi." };
+      if (consciousness.includes("pa vetëdije") || (gcs > 0 && gcs < 9)) return { value: "LateralLeft", reason: "Pacient i pavetëdijshëm / GCS i ulët." };
+      if (["dispne", "copd", "astm", "edem pulmonar"].some(x => diagnosis.includes(x)) || (spo2 > 0 && spo2 < 92)) return { value: "SemiFowler", reason: "Distres respirator ose SpO2 e ulët." };
+      if (form.oxygenType === "Ventilator" || diagnosis.includes("intub") || diagnosis.includes("ventil") || form.intubated) return { value: "Ventilated", reason: "Pacient me ventilim të avancuar." };
+      if (transportType.includes("dializ")) return { value: "Supine", reason: "Transport standard pa alarm madhor." };
+      return { value: "Supine", reason: "Nuk u identifikua indikacion specifik klinik." };
+    }
+    function renderSuggestion() {
+      const s = getSuggestedTransportPosition(state.form);
+      if (byId("suggestedPositionValue")) byId("suggestedPositionValue").textContent = `Pozicioni i sugjeruar: ${s.value}`;
+      if (byId("suggestedPositionReason")) byId("suggestedPositionReason").textContent = s.reason;
+    }
+    function toggleInternational() {
+      const el = byId("internationalFields");
+      if (el) el.classList.toggle("hidden", state.form.transportType !== "Ndërkombëtar");
+    }
+    function toggleVentilatorFields() {
+      const el = byId("ventilatorFields");
+      if (el) el.classList.toggle("hidden", !(state.form.intubated || state.form.oxygenType === "Ventilator"));
+    }
+    function renderMetrics() {
+      const required = [state.form.caseId, state.form.patientName, state.form.birthDate, state.form.pickup, state.form.destination, state.form.diagnosis];
+      const completion = Math.round((required.filter(Boolean).length / required.length) * 100);
+      const newsScore = [state.form.newsRespiratory, state.form.newsSpo2, state.form.newsTemperature, state.form.newsSystolicBP, state.form.newsPulse, state.form.newsConsciousness].reduce((s, v) => s + Number(v || 0), 0);
+      const totalFluids = state.fluids.reduce((s, r) => s + Number(r.fluidsMl || 0), 0);
+      const totalUrine = state.fluids.reduce((s, r) => s + Number(r.urineMl || 0), 0);
+      const net = totalFluids - totalUrine;
+      if (byId("completionBox")) byId("completionBox").textContent = `${completion}%`;
+      if (byId("completionChip")) byId("completionChip").textContent = `Plotësimi ${completion}%`;
+      if (byId("newsScoreBox")) byId("newsScoreBox").textContent = String(newsScore);
+      if (byId("totalFluids")) byId("totalFluids").textContent = `${totalFluids} ml`;
+      if (byId("totalUrine")) byId("totalUrine").textContent = `${totalUrine} ml`;
+      if (byId("netBalance")) byId("netBalance").textContent = `${net >= 0 ? "+" : ""}${net} ml`;
+      if (byId("netBalanceBox")) byId("netBalanceBox").textContent = `${net >= 0 ? "+" : ""}${net} ml`;
+    }
+    function renderSummary() {
+      const summary = byId("finalSummary");
+      if (!summary) return;
+      summary.textContent = `Nr. rasti: ${state.form.caseId}
+Pacienti: ${state.form.patientName || "—"}
+Destinacioni: ${state.form.destination || "—"}
+Diagnoza: ${state.form.diagnosis || "—"}
+Pozicioni: ${state.form.transportPosition || "—"}
+Intubuar: ${state.form.intubated ? "Po" : "Jo"}
+Raporti: ${state.form.report || "—"}`;
+    }
+    function getPerfusorDoseText(row) {
+      if (!row.rate) return "—";
+      if (row.unit !== "mcg/kg/min") return `${row.rate} ${row.unit}`;
+      const weight = Number(state.form.weight || 0);
+      if (!weight) return `${row.rate} ${row.unit}`;
+      const total = Number(row.rate || 0) * weight;
+      return Number.isFinite(total) ? `${row.rate} mcg/kg/min • ≈ ${total.toFixed(1)} mcg/min @ ${weight} kg` : `${row.rate} ${row.unit}`;
+    }
+
+    function renderVitals() {
+      const body = byId("vitalsBody");
+      if (!body) return;
+      body.innerHTML = state.vitals.map((row, index) => `<tr><td><input type="time" value="${row.time || ""}" data-vital="time" data-index="${index}"></td><td><input value="${row.bp || ""}" data-vital="bp" data-index="${index}"></td><td><input value="${row.pulse || ""}" data-vital="pulse" data-index="${index}"></td><td><input value="${row.spo2 || ""}" data-vital="spo2" data-index="${index}"></td><td><input value="${row.rr || ""}" data-vital="rr" data-index="${index}"></td><td><input value="${row.temp || ""}" data-vital="temp" data-index="${index}"></td><td><input value="${row.etco2 || ""}" data-vital="etco2" data-index="${index}"></td><td><input value="${row.glucose || ""}" data-vital="glucose" data-index="${index}"></td><td><input value="${row.pain || ""}" data-vital="pain" data-index="${index}"></td></tr>`).join("");
+      body.querySelectorAll("input").forEach(input => input.addEventListener("input", (e) => {
+        const i = Number(e.target.dataset.index);
+        const k = e.target.dataset.vital;
+        state.vitals[i][k] = e.target.value;
+        state.vitals = sortByTime(state.vitals, "time");
+        renderVitals();
+        saveState();
+      }));
+    }
+    function renderPerfusors() {
+      const body = byId("perfusorBody");
+      if (!body) return;
+      body.innerHTML = state.perfusors.map((row, index) => `<tr><td><input list="perfusor-options-list" value="${row.medication || ""}" data-perf="medication" data-index="${index}"></td><td><input value="${row.rate || ""}" data-perf="rate" data-index="${index}"></td><td><select data-perf="unit" data-index="${index}">${PERFUSOR_UNITS.map(u => `<option ${row.unit === u ? "selected" : ""}>${u}</option>`).join("")}</select></td><td><select data-perf="route" data-index="${index}">${["IV", "CVC", "PCA", "Tjetër"].map(u => `<option ${row.route === u ? "selected" : ""}>${u}</option>`).join("")}</select></td><td><input type="time" value="${row.startedAt || ""}" data-perf="startedAt" data-index="${index}"></td><td>${getPerfusorDoseText(row)}</td></tr>`).join("");
+      body.querySelectorAll("input,select").forEach(el => {
+        const handler = (e) => {
+          const i = Number(e.target.dataset.index);
+          const k = e.target.dataset.perf;
+          state.perfusors[i][k] = e.target.value;
+          renderPerfusors();
+          saveState();
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      });
+    }
+    function renderCannulas() {
+      const body = byId("cannulaBody");
+      if (!body) return;
+      body.innerHTML = state.cannulas.map((row, index) => `<tr><td><select data-can="type" data-index="${index}">${["IV", "CVC", "Arterial"].map(v => `<option ${row.type === v ? "selected" : ""}>${v}</option>`).join("")}</select></td><td><input value="${row.location || ""}" data-can="location" data-index="${index}"></td><td><select data-can="side" data-index="${index}">${["", "Djathtas", "Majtas"].map(v => `<option value="${v}" ${row.side === v ? "selected" : ""}>${v}</option>`).join("")}</select></td><td><input value="${row.size || ""}" data-can="size" data-index="${index}"></td><td><input type="datetime-local" value="${row.insertedAt || ""}" data-can="insertedAt" data-index="${index}"></td></tr>`).join("");
+      body.querySelectorAll("input,select").forEach(el => {
+        const handler = (e) => {
+          const i = Number(e.target.dataset.index);
+          const k = e.target.dataset.can;
+          state.cannulas[i][k] = e.target.value;
+          saveState();
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      });
+    }
+    function renderFluids() {
+      const body = byId("fluidBody");
+      if (!body) return;
+      body.innerHTML = state.fluids.map((row, index) => `<tr><td><input type="time" value="${row.time || ""}" data-fluid="time" data-index="${index}"></td><td><select data-fluid="category" data-index="${index}">${FLUID_CATEGORIES.map(c => `<option ${row.category === c ? "selected" : ""}>${c}</option>`).join("")}</select></td><td><input value="${row.fluidName || ""}" data-fluid="fluidName" data-index="${index}"></td><td><input value="${row.fluidsMl || ""}" data-fluid="fluidsMl" data-index="${index}"></td><td><input value="${row.urineMl || ""}" data-fluid="urineMl" data-index="${index}"></td><td><input value="${row.notes || ""}" data-fluid="notes" data-index="${index}"></td></tr>`).join("");
+      body.querySelectorAll("input,select").forEach(el => {
+        const handler = (e) => {
+          const i = Number(e.target.dataset.index);
+          const k = e.target.dataset.fluid;
+          state.fluids[i][k] = e.target.value;
+          renderMetrics();
+          saveState();
+        };
+        el.addEventListener("input", handler);
+        el.addEventListener("change", handler);
+      });
+    }
+
+    function renderCasesList(filter = "") {
+      const host = byId("caseList");
+      if (!host) return;
+      const q = String(filter || "").trim().toLowerCase();
+      const cases = getSyncQueue()
+        .map(item => item.payload)
+        .filter(Boolean)
+        .map(payload => ({ caseId: payload.form?.caseId || "", patientName: payload.form?.patientName || "", destination: payload.form?.destination || "", diagnosis: payload.form?.diagnosis || "", payload }))
+        .filter(item => !q || [item.caseId, item.patientName, item.destination, item.diagnosis].join(" ").toLowerCase().includes(q));
+      host.innerHTML = cases.length ? cases.slice().reverse().map(item => `<div class="case-card ${item.caseId === state.form.caseId ? "active" : ""}" data-case-id="${item.caseId}"><div style="font-weight:700;">${item.patientName || "Pacient pa emër"}</div><div class="case-meta">${item.caseId || "—"} • ${item.destination || "—"}</div></div>`).join("") : `<div class="muted">Nuk ka raste të ruajtura.</div>`;
+      host.querySelectorAll("[data-case-id]").forEach(el => el.addEventListener("click", () => {
+        const caseId = el.getAttribute("data-case-id");
+        const match = getSyncQueue().map(i => i.payload).find(p => p?.form?.caseId === caseId);
+        if (!match) return;
+        state = {
+          form: { ...initialForm, ...(match.form || {}) },
+          vitals: Array.isArray(match.vitals) && match.vitals.length ? match.vitals : [emptyVitalRow(), emptyVitalRow(), emptyVitalRow(), emptyVitalRow()],
+          perfusors: Array.isArray(match.perfusors) && match.perfusors.length ? match.perfusors : [emptyPerfusorRow(), emptyPerfusorRow()],
+          fluids: Array.isArray(match.fluids) && match.fluids.length ? match.fluids : [emptyFluidRow(), emptyFluidRow()],
+          cannulas: Array.isArray(match.cannulas) && match.cannulas.length ? match.cannulas : [emptyCannulaRow()]
+        };
+        renderAll();
+        renderCasesList(byId("caseSearch") ? byId("caseSearch").value : "");
+      }));
+    }
+
+    function renderAll() {
+      Object.keys(initialForm).forEach((key) => {
+        const el = byId(key);
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = Boolean(state.form[key]); else el.value = state.form[key] ?? "";
+      });
+      updateNames();
+      toggleInternational();
+      toggleVentilatorFields();
+      renderSuggestion();
+      renderVitals();
+      renderPerfusors();
+      renderCannulas();
+      renderFluids();
+      renderMetrics();
+      renderSummary();
+      renderPrintPreview();
+    }
+    function setStep(step) {
+      currentStep = Math.max(1, Math.min(7, step));
+      document.querySelectorAll("[data-step]").forEach(btn => btn.classList.toggle("active", Number(btn.dataset.step) === currentStep));
+      document.querySelectorAll("[data-step-panel]").forEach(panel => panel.classList.toggle("active", Number(panel.dataset.stepPanel) === currentStep));
+    }
+    function printField(label, value) {
+      return `<div class="print-card"><div class="print-label">${label}</div><div class="print-value">${value || "—"}</div></div>`;
+    }
+    function generateQR(text) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(text)}`;
+    }
+    function renderPrintPreview() {
+      const host = byId("printPreviewContent");
+      if (!host) return;
+      const totalFluids = state.fluids.reduce((s, r) => s + Number(r.fluidsMl || 0), 0);
+      const totalUrine = state.fluids.reduce((s, r) => s + Number(r.urineMl || 0), 0);
+      const net = totalFluids - totalUrine;
+      const vitalsRows = state.vitals.filter(r => r.time || r.bp || r.pulse || r.spo2 || r.rr || r.temp || r.etco2 || r.glucose || r.pain);
+      const perfRows = state.perfusors.filter(r => r.medication || r.rate || r.startedAt);
+      const fluidRows = state.fluids.filter(r => r.time || r.fluidName || r.fluidsMl || r.urineMl || r.notes);
+      const cannulaRows = state.cannulas.filter(r => r.type || r.location || r.side || r.size || r.insertedAt);
+      const qr = generateQR(state.form.caseId || "EM");
+      host.innerHTML = `
+        <div class="print-watermark">CONFIDENTIAL</div>
+        <div class="print-header">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <img src="${LOGO_URL}" alt="Edar Medical" style="width:58px;height:58px;object-fit:contain;border:1px solid var(--line);border-radius:50%;background:white;" />
+            <div>
+              <div style="font-size:24px;font-weight:800;color:var(--primary-2);">EDAR MEDICAL sh.p.k</div>
+              <div style="font-size:12px;color:#475569;">Adresa: Prishtinë, Kosovë • edarmedical.de</div>
+              <div style="font-size:14px;font-weight:700;">PROTOKOLL KLINIK I TRANSPORTIT</div>
+              <div class="muted" style="font-size:12px;">Dokument zyrtar për print / PDF</div>
+            </div>
+          </div>
+          <div style="text-align:right;font-size:12px;">
+            <div><strong>Nr. rasti:</strong> ${state.form.caseId || "—"}</div>
+            <div><strong>Data/Ora:</strong> ${state.form.dispatchDate || "—"}</div>
+            <div><strong>Gjeneruar:</strong> ${new Date().toLocaleString()}</div>
+            <img src="${qr}" alt="QR" style="margin-top:8px;width:88px;height:88px;" />
+          </div>
+        </div>
+
+        <div class="print-section">
+          <h3 class="print-title">Faqja 1 – Të dhënat bazë</h3>
+          <div class="print-grid">
+            ${printField("Pacienti", state.form.patientName)}
+            ${printField("Datëlindja", state.form.birthDate)}
+            ${printField("Prioriteti", state.form.priority)}
+            ${printField("Automjeti", state.form.vehicle)}
+            ${printField("Udhëheqësi i ekipit", state.form.teamLead === UNASSIGNED ? "—" : state.form.teamLead)}
+            ${printField("Shoferi", state.form.driver === UNASSIGNED ? "—" : state.form.driver)}
+            ${printField("Infermieri", state.form.nurse === UNASSIGNED ? "—" : state.form.nurse)}
+            ${printField("Lloji i transportit", state.form.transportType)}
+            ${printField("Vendi i marrjes", state.form.pickup)}
+            ${printField("Destinacioni", state.form.destination)}
+            ${printField("Diagnoza", state.form.diagnosis)}
+            ${printField("Arsyeja e transportit", state.form.reason)}
+          </div>
+          <div class="print-page-no">Page 1 / 2</div>
+        </div>
+
+        <div style="page-break-before:always;"></div>
+
+        <div class="print-section">
+          <h3 class="print-title">Faqja 2 – Monitorim dhe detaje shtesë</h3>
+          <div class="print-grid" style="margin-bottom:10px;">
+            ${printField("Vetëdija", state.form.consciousness)}
+            ${printField("GCS", state.form.gcs)}
+            ${printField("TA", `${state.form.bpSystolic || "—"}/${state.form.bpDiastolic || "—"}`)}
+            ${printField("Pulsi", state.form.pulse)}
+            ${printField("SpO2", state.form.spo2)}
+            ${printField("FR", state.form.respiratoryRate)}
+            ${printField("Temperatura", state.form.temp)}
+            ${printField("EtCO2", state.form.etco2)}
+            ${printField("Glikemia", state.form.glucose)}
+            ${printField("EKG / Ritmi", state.form.ecgRhythm)}
+            ${printField("Intubuar", state.form.intubated ? "Po" : "Jo")}
+            ${printField("Medikamentet aktuale", state.form.currentMedications)}
+          </div>
+          <table class="print-table" style="margin-bottom:10px;">
+            <thead><tr><th>Koha</th><th>TA</th><th>Pulsi</th><th>SpO2</th><th>FR</th><th>Temp</th><th>EtCO2</th><th>Glikemia</th><th>Dhimbja</th></tr></thead>
+            <tbody>${(vitalsRows.length ? vitalsRows : [emptyVitalRow()]).map(r => `<tr><td>${r.time || "—"}</td><td>${r.bp || "—"}</td><td>${r.pulse || "—"}</td><td>${r.spo2 || "—"}</td><td>${r.rr || "—"}</td><td>${r.temp || "—"}</td><td>${r.etco2 || "—"}</td><td>${r.glucose || "—"}</td><td>${r.pain || "—"}</td></tr>`).join("")}</tbody>
+          </table>
+          <table class="print-table" style="margin-bottom:10px;">
+            <thead><tr><th>Perfuzor</th><th>Shpejtësia</th><th>Rruga</th><th>Filluar</th><th>Doza</th></tr></thead>
+            <tbody>${(perfRows.length ? perfRows : [emptyPerfusorRow()]).map(r => `<tr><td>${r.medication || "—"}</td><td>${r.rate || "—"} ${r.unit || ""}</td><td>${r.route || "—"}</td><td>${r.startedAt || "—"}</td><td>${getPerfusorDoseText(r)}</td></tr>`).join("")}</tbody>
+          </table>
+          <table class="print-table" style="margin-bottom:10px;">
+            <thead><tr><th>Tipi</th><th>Vendndodhja</th><th>Ana</th><th>Madhësia</th><th>Vendosur</th></tr></thead>
+            <tbody>${(cannulaRows.length ? cannulaRows : [emptyCannulaRow()]).map(r => `<tr><td>${r.type || "—"}</td><td>${r.location || "—"}</td><td>${r.side || "—"}</td><td>${r.size || "—"}</td><td>${r.insertedAt || "—"}</td></tr>`).join("")}</tbody>
+          </table>
+          <div class="print-grid" style="margin-bottom:10px;">
+            ${printField("Totali i lëngjeve", `${totalFluids} ml`)}
+            ${printField("Totali i urinës", `${totalUrine} ml`)}
+            ${printField("Bilanci neto", `${net >= 0 ? "+" : ""}${net} ml`)}
+            ${printField("Ora e nisjes", state.form.startTime)}
+            ${printField("Ora e mbërritjes", state.form.arrivalTime)}
+            ${printField("Raporti i transportit", state.form.report)}
+          </div>
+          <table class="print-table">
+            <thead><tr><th>Koha</th><th>Kategoria</th><th>Lëngu / Produkti</th><th>Lëngje</th><th>Urinë</th><th>Shënime</th></tr></thead>
+            <tbody>${(fluidRows.length ? fluidRows : [emptyFluidRow()]).map(r => `<tr><td>${r.time || "—"}</td><td>${r.category || "—"}</td><td>${r.fluidName || "—"}</td><td>${r.fluidsMl || "—"}</td><td>${r.urineMl || "—"}</td><td>${r.notes || "—"}</td></tr>`).join("")}</tbody>
+          </table>
+          <div class="print-page-no">Page 2 / 2</div>
+        </div>
+      `;
+    }
+    function openPrintPreview() {
+      document.body.classList.add("print-preview-active");
+      renderPrintPreview();
+    }
+    function closePrintPreview() {
+      document.body.classList.remove("print-preview-active");
+    }
+    function updateMobileUI() {
+      const isMobile = window.innerWidth <= 900;
+      const top = byId("mobileTopActions");
+      const quick = byId("mobileQuickStep");
+      if (top) top.style.display = isMobile ? "flex" : "none";
+      if (quick) quick.style.display = isMobile ? "inline-flex" : "none";
+    }
+
+    bindFormField("caseId", "caseId");
+    bindFormField("dispatchDate", "dispatchDate");
+    bindFormField("vehicle", "vehicle");
+    bindFormField("priority", "priority");
+    bindFormField("teamLead", "teamLead");
+    bindFormField("driver", "driver");
+    bindFormField("nurse", "nurse");
+    bindFormField("transportType", "transportType");
+    bindFormField("patientName", "patientName");
+    bindFormField("birthDate", "birthDate");
+    bindFormField("gender", "gender");
+    bindFormField("weight", "weight");
+    bindFormField("companion", "companion", "checked");
+    bindFormField("companionName", "companionName");
+    bindFormField("pickup", "pickup");
+    bindFormField("destination", "destination");
+    bindFormField("destinationCountry", "destinationCountry");
+    bindFormField("transportMode", "transportMode");
+    bindFormField("insuranceDoc", "insuranceDoc", "checked");
+    bindFormField("euForm", "euForm", "checked");
+    bindFormField("transportPosition", "transportPosition");
+    bindFormField("reason", "reason");
+    bindFormField("diagnosis", "diagnosis");
+    bindFormField("consciousness", "consciousness");
+    bindFormField("gcs", "gcs");
+    bindFormField("intubated", "intubated", "checked");
+    bindFormField("ettSize", "ettSize");
+    bindFormField("ettDepth", "ettDepth");
+    bindFormField("ventilatorMode", "ventilatorMode");
+    bindFormField("fio2", "fio2");
+    bindFormField("peep", "peep");
+    bindFormField("tidalVolume", "tidalVolume");
+    bindFormField("ventilatorRR", "ventilatorRR");
+    bindFormField("bpSystolic", "bpSystolic");
+    bindFormField("bpDiastolic", "bpDiastolic");
+    bindFormField("pulse", "pulse");
+    bindFormField("spo2", "spo2");
+    bindFormField("respiratoryRate", "respiratoryRate");
+    bindFormField("temp", "temp");
+    bindFormField("etco2", "etco2");
+    bindFormField("glucose", "glucose");
+    bindFormField("ecgRhythm", "ecgRhythm");
+    bindFormField("oxygenType", "oxygenType");
+    bindFormField("oxygenLpm", "oxygenLpm");
+    bindFormField("oxygen", "oxygen", "checked");
+    bindFormField("monitoringDevice", "monitoringDevice");
+    bindFormField("painScore", "painScore");
+    bindFormField("medication", "medication");
+    bindFormField("currentMedications", "currentMedications");
+    bindFormField("report", "report");
+    bindFormField("startTime", "startTime");
+    bindFormField("arrivalTime", "arrivalTime");
+
+    const teamLead = byId("teamLead");
+    const driver = byId("driver");
+    const nurse = byId("nurse");
+    if (teamLead) teamLead.addEventListener("blur", () => { saveName(NAME_KEYS.teamLead, state.form.teamLead); updateNames(); });
+    if (driver) driver.addEventListener("blur", () => { saveName(NAME_KEYS.driver, state.form.driver); updateNames(); });
+    if (nurse) nurse.addEventListener("blur", () => { saveName(NAME_KEYS.nurse, state.form.nurse); updateNames(); });
+
+    if (byId("addVitalRowBtn")) byId("addVitalRowBtn").addEventListener("click", () => { state.vitals = sortByTime([...state.vitals, emptyVitalRow()], "time"); renderVitals(); saveState(); });
+    if (byId("addPerfusorBtn")) byId("addPerfusorBtn").addEventListener("click", () => { state.perfusors.push(emptyPerfusorRow()); renderPerfusors(); saveState(); });
+    if (byId("addCannulaBtn")) byId("addCannulaBtn").addEventListener("click", () => { state.cannulas.push(emptyCannulaRow()); renderCannulas(); saveState(); });
+    if (byId("addFluidBtn")) byId("addFluidBtn").addEventListener("click", () => { state.fluids.push(emptyFluidRow()); renderFluids(); saveState(); });
+    if (byId("applySuggestionBtn")) byId("applySuggestionBtn").addEventListener("click", () => {
+      const suggestion = getSuggestedTransportPosition(state.form);
+      state.form.transportPosition = suggestion.value;
+      if (byId("transportPosition")) byId("transportPosition").value = suggestion.value;
+      renderSuggestion();
+      saveState();
+    });
+    if (byId("saveDraftBtn")) byId("saveDraftBtn").addEventListener("click", () => saveState("Draft i ruajtur"));
+    if (byId("finalizeBtn")) byId("finalizeBtn").addEventListener("click", () => saveState("Finalizuar"));
+    if (byId("newCaseBtn")) byId("newCaseBtn").addEventListener("click", () => { state = defaultState(); renderAll(); setStep(1); saveState("Draft i ri"); });
+    if (byId("menuNew")) byId("menuNew").addEventListener("click", () => setStep(1));
+    if (byId("menuMonitor")) byId("menuMonitor").addEventListener("click", () => setStep(5));
+    if (byId("menuPrint")) byId("menuPrint").addEventListener("click", () => openPrintPreview());
+    if (byId("mobileMenuNew")) byId("mobileMenuNew").addEventListener("click", () => setStep(1));
+    if (byId("mobileMenuPrint")) byId("mobileMenuPrint").addEventListener("click", () => openPrintPreview());
+    if (byId("mobileQuickStep")) byId("mobileQuickStep").addEventListener("click", () => setStep(5));
+    if (byId("prevBtn")) byId("prevBtn").addEventListener("click", () => setStep(currentStep - 1));
+    if (byId("nextBtn")) byId("nextBtn").addEventListener("click", () => setStep(currentStep + 1));
+    if (byId("printBtn")) byId("printBtn").addEventListener("click", () => openPrintPreview());
+    if (byId("heroPrintBtn")) byId("heroPrintBtn").addEventListener("click", () => openPrintPreview());
+    if (byId("previewBtn")) byId("previewBtn").addEventListener("click", () => openPrintPreview());
+    if (byId("closePreviewBtn")) byId("closePreviewBtn").addEventListener("click", () => closePrintPreview());
+    if (byId("previewPrintBtn")) byId("previewPrintBtn").addEventListener("click", () => window.print());
+    if (byId("caseSearch")) byId("caseSearch").addEventListener("input", (e) => renderCasesList(e.target.value));
+
+    document.querySelectorAll("[data-step]").forEach(btn => btn.addEventListener("click", () => setStep(Number(btn.dataset.step))));
+    document.querySelectorAll("[data-step-jump]").forEach(btn => btn.addEventListener("click", () => setStep(Number(btn.dataset.stepJump))));
+
+    const perfList = document.createElement("datalist");
+    perfList.id = "perfusor-options-list";
+    perfList.innerHTML = PERFUSOR_OPTIONS.map(v => `<option value="${v.replace(/"/g, "&quot;")}"></option>`).join("");
+    document.body.appendChild(perfList);
+
+    window.addEventListener("resize", updateMobileUI);
+    window.addEventListener("online", () => { updateSyncUI(); flushSyncQueue(); });
+    window.addEventListener("offline", () => updateSyncUI());
+
+    renderAll();
+    renderCasesList();
+    setStep(1);
+    updateMobileUI();
+    updateSyncUI();
+
+    console.assert(typeof state === "object" && !!state.form, "state must be initialized");
+    console.assert(typeof printField("Test", "OK") === "string", "printField must return string");
+    console.assert(getSuggestedTransportPosition({ ...initialForm, diagnosis: "polytrauma" }).value === "Spinal", "spinal suggestion failed");
+    console.assert(Array.isArray(state.vitals), "vitals must be array");
+
+    if (navigator.onLine && REMOTE_ENABLED) flushSyncQueue();
+  });
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</body>
+</html>
